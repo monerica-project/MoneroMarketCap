@@ -1501,6 +1501,11 @@ a.xmr-stat-link:focus-visible {
 .fg-value { font-size: 1.7rem; font-weight: 700; line-height: 1; font-family: monospace; }
 .fg-cap { font-size: 0.68rem; line-height: 1.2; color: var(--xmr-text-muted); font-weight: 600; }
 .fg-chart-wrap { position: relative; flex: 1 1 90px; min-width: 70px; height: 46px; }
+/* Which line is which: the word carries the color of its line in the chart (Monero red, market gray). */
+.fg-who { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.02em; }
+.fg-who::before { content: ""; display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; background: currentColor; }
+.fg-who-monero { color: #ff3b3b; }
+.fg-who-market { color: #9aa0a6; }
 .fg-extreme-fear { color: #e5484d; }
 .fg-fear { color: #f0883e; }
 .fg-neutral { color: #b0b0b0; }
