@@ -1,0 +1,24 @@
+# MoneroMarketCap
+
+> Live cryptocurrency prices and market caps valued in Monero (XMR) instead of dollars. Compare any coin against Monero, see gainers and losers versus XMR, and find exchanges that swap each coin for Monero. Part of the Monerica Network.
+
+Prices refresh continuously. Exchange pages show each exchange's KYC policy, fees, supported coins and a link to its reviewed profile on Monerica; an exchange is listed only while it has a live Monerica profile and a working website. No account is needed to browse.
+
+## Main pages
+
+- [Home](https://moneromarketcap.com/): top coins priced in XMR.
+- [All coins](https://moneromarketcap.com/coins): about 300 coins; each has a page at `/coins/<symbol>` (for example `/coins/btc`) with its XMR price and where to swap it for Monero.
+- [Exchanges](https://moneromarketcap.com/exchanges): about 90 Monero exchanges and swap services; each has a page at `/exchanges/<name>`.
+- [Coins vs Monero](https://moneromarketcap.com/vs-monero): performance of other coins measured against XMR.
+- [Monero block explorer](https://moneromarketcap.com/explorer): look up Monero blocks and transactions.
+- [About](https://moneromarketcap.com/about)
+
+## Sitemaps
+
+- [Pages](https://moneromarketcap.com/sitemap-pages.xml)
+- [Exchanges](https://moneromarketcap.com/sitemap-exchanges.xml)
+- [Coins](https://moneromarketcap.com/sitemap-coins-1.xml)
+
+## Related
+
+- [Monerica](https://monerica.com/): directory of Monero services with user reviews.
