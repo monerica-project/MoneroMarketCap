@@ -726,7 +726,7 @@ a.xmr-stat-link:focus-visible {
 }
 
 /* Ad banner */
-.ad-banner {
+.notice-strip {
     width: 100%;
     min-height: 90px;
     background: var(--xmr-surface);
@@ -759,7 +759,7 @@ a.xmr-stat-link:focus-visible {
 }
 
 /* ── Sponsor banner ──────────────────────────────────────────────────────── */
-.sponsor-banner {
+.backer-strip {
     background: var(--xmr-surface);
     border: 1px solid var(--xmr-border);
     border-radius: 6px;
@@ -771,26 +771,26 @@ a.xmr-stat-link:focus-visible {
     gap: 0.4rem;
 }
 
-.sponsor-label {
+.backer-label {
     font-size: 0.65rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--xmr-text-muted);
 }
 
-.sponsor-track {
+.backer-track {
     display: flex;
     gap: 0.75rem;
     flex-wrap: wrap;
     transition: opacity 0.2s ease;
 }
 
-.sponsor-loading {
+.backer-loading {
     font-size: 0.78rem;
     color: var(--xmr-text-muted);
 }
 
-.sponsor-card {
+.backer-card {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -806,7 +806,7 @@ a.xmr-stat-link:focus-visible {
     transition: border-color 0.15s ease;
 }
 
-    .sponsor-card:hover {
+    .backer-card:hover {
         border-color: var(--xmr-orange);
         color: var(--xmr-text);
         text-decoration: none;
@@ -850,7 +850,7 @@ a.xmr-stat-link:focus-visible {
 }
 
 @media (max-width: 576px) {
-    .sponsor-card {
+    .backer-card {
         min-width: 100%;
         max-width: 100%;
     }
@@ -1469,11 +1469,11 @@ a.xmr-stat-link:focus-visible {
 }
 .explorer-side { display: flex; flex-direction: column; gap: 0.45rem; }
 .explorer-side-title { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--xmr-text-muted); }
-.explorer-sponsor { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.55rem 0.65rem;
+.explorer-backer { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.55rem 0.65rem;
     background: var(--xmr-surface); border: 1px solid var(--xmr-border); border-radius: 6px; text-decoration: none; color: var(--xmr-text); }
-.explorer-sponsor:hover { border-color: var(--xmr-orange); color: var(--xmr-text); }
-.explorer-sponsor .sp-name { font-weight: 600; font-size: 0.9rem; }
-.explorer-sponsor .sp-desc { font-size: 0.76rem; line-height: 1.35; color: var(--xmr-text-muted); }
+.explorer-backer:hover { border-color: var(--xmr-orange); color: var(--xmr-text); }
+.explorer-backer .sp-name { font-weight: 600; font-size: 0.9rem; }
+.explorer-backer .sp-desc { font-size: 0.76rem; line-height: 1.35; color: var(--xmr-text-muted); }
 .explorer-side-more { font-size: 0.78rem; color: var(--xmr-text-muted); }
 @media (max-width: 991.98px) {
     .explorer-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
@@ -1490,7 +1490,7 @@ a.xmr-stat-link:focus-visible {
 .price-changes { gap: 0.1rem 0.8rem; margin-top: 0.1rem; font-size: 0.82rem; }
 .vs-xmr-row { gap: 0.6rem; margin-top: 0.1rem; }
 .vs-xmr-more { margin-top: 0.15rem; font-size: 0.72rem; }
-.sponsor-banner.mb-3 { margin-bottom: 0.6rem !important; }
+.backer-strip.mb-3 { margin-bottom: 0.6rem !important; }
 .table-meta { padding: 0.2rem 0; margin-bottom: 0.25rem; }
 
 .fg-card { flex: 3 1 300px; }

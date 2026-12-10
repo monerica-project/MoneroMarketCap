@@ -1,9 +1,9 @@
-﻿<div class="sponsor-list mt-4" id="sponsor-list-section">
+﻿<div class="backer-list mt-4" id="backer-list-section">
     <h5 class="mb-3">
         Sponsors
     </h5>
-    <div class="sponsor-list-grid" id="sponsor-list-grid">
-        <div class="sponsor-loading" id="sponsor-list-loading">Loading sponsors...</div>
+    <div class="backer-list-grid" id="backer-list-grid">
+        <div class="backer-loading" id="backer-list-loading">Loading sponsors...</div>
     </div>
 </div>
 
@@ -32,7 +32,7 @@
         }
 
         async function loadSponsorList() {
-            const grid = document.getElementById('sponsor-list-grid');
+            const grid = document.getElementById('backer-list-grid');
             if (!grid) return;
             try {
                 const res = await fetch('/api/sponsors');
@@ -45,7 +45,7 @@
                     return new Date(b.expirationDate) - new Date(a.expirationDate);
                 });
                 grid.innerHTML = sorted.map(s => `
-                        <a class="sponsor-card" href="${/^https?:\/\//i.test(String(s.link || '')) ? escapeHtml(s.link) : '#'}" target="_blank" rel="noopener sponsored">
+                        <a class="backer-card" href="${/^https?:\/\//i.test(String(s.link || '')) ? escapeHtml(s.link) : '#'}" target="_blank" rel="noopener sponsored">
                             ${sponsorTypeBadge(s.sponsorshipType)}
                             <span class="sp-name">${escapeHtml(s.name)}</span>
                             <span class="sp-desc">${escapeHtml(truncateWords(s.description, 180))}</span>
@@ -57,7 +57,7 @@
         }
 
         function hideSponsorBox() {
-            const sec = document.getElementById('sponsor-list-section');
+            const sec = document.getElementById('backer-list-section');
             if (sec) { sec.style.display = 'none'; }
         }
 
@@ -66,13 +66,13 @@
 </script>
 
 <style>
-    .sponsor-list-grid {
+    .backer-list-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
         gap: 0.75rem;
     }
 
-        .sponsor-list-grid .sponsor-card {
+        .backer-list-grid .backer-card {
             display: flex;
             flex-direction: column;
             gap: 0.35rem;
@@ -85,16 +85,16 @@
             transition: border-color 0.15s ease;
         }
 
-            .sponsor-list-grid .sponsor-card:hover {
+            .backer-list-grid .backer-card:hover {
                 border-color: var(--xmr-orange);
             }
 
-        .sponsor-list-grid .sp-name {
+        .backer-list-grid .sp-name {
             font-weight: 600;
             font-size: 0.95rem;
         }
 
-        .sponsor-list-grid .sp-desc {
+        .backer-list-grid .sp-desc {
             font-size: 0.82rem;
             color: var(--xmr-text-muted);
             line-height: 1.35;

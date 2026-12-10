@@ -605,6 +605,70 @@ app.MapGet("/api/price/{symbol}", async (
     return result;
 });
 
+// ── Daily USD price history by ticker (/api/price/{symbol}/daily) ────────────
+// One USD price per UTC day from the stored daily history (CoinPriceHistories,
+// Interval "1d"), so past dates can be valued without calling CoinGecko.
+//
+//   GET /api/price/xmr/daily?from=2025-01-01&to=2025-12-31
+//     → { symbol, currency:"USD", prices:[{ date:"2025-01-01", usd:195.12 }, ...] }
+//
+// Days with no stored price are simply missing. At most 4000 days per request.
+app.MapGet("/api/price/{symbol}/daily", async (
+    string symbol,
+    string? from,
+    string? to,
+    HttpContext ctx,
+    IServiceScopeFactory scopeFactory,
+    IMemoryCache cache) =>
+{
+    var ticker = (symbol ?? string.Empty).Trim().ToUpperInvariant();
+    if (ticker.Length is 0 or > 32)
+        return Results.Json(new { error = "Invalid ticker.", symbol }, statusCode: 400);
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var today = DateTime.UtcNow.Date;
+    DateTime ParseDay(string? s, DateTime fallback) =>
+        DateTime.TryParseExact(s, "yyyy-MM-dd", inv, System.Globalization.DateTimeStyles.None, out var d) ? d.Date : fallback;
+    var start = ParseDay(from, today.AddDays(-30));
+    var end = ParseDay(to, today);
+    if (end < start)
+        return Results.Json(new { error = "to is before from." }, statusCode: 400);
+    if ((end - start).TotalDays > 4000)
+        return Results.Json(new { error = "At most 4000 days per request." }, statusCode: 400);
+
+    ctx.Response.Headers["Cache-Control"] = "public, max-age=600";
+    var cacheKey = $"daily_{ticker}_{start:yyyyMMdd}_{end:yyyyMMdd}";
+    if (cache.TryGetValue(cacheKey, out IResult? cached) && cached is not null)
+        return cached;
+
+    using var scope = scopeFactory.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var coinId = await db.Coins
+        .Where(c => c.Symbol == ticker)
+        .OrderCanonical()
+        .Select(c => (int?)c.Id)
+        .FirstOrDefaultAsync();
+    if (coinId is null)
+        return Results.Json(new { error = "Unknown ticker.", symbol = ticker }, statusCode: 404);
+
+    var startUtc = DateTime.SpecifyKind(start, DateTimeKind.Utc);
+    var endUtc = DateTime.SpecifyKind(end.AddDays(1), DateTimeKind.Utc);
+    var rows = await db.CoinPriceHistories
+        .Where(h => h.CoinId == coinId.Value && h.Interval == "1d" && h.RecordedAt >= startUtc && h.RecordedAt < endUtc)
+        .OrderBy(h => h.RecordedAt)
+        .Select(h => new { h.RecordedAt, h.PriceUsd })
+        .ToListAsync();
+
+    var prices = rows
+        .GroupBy(r => r.RecordedAt.Date)
+        .Select(g => new { date = g.Key.ToString("yyyy-MM-dd", inv), usd = g.First().PriceUsd })
+        .ToList();
+
+    var result = Results.Json(new { symbol = ticker, currency = "USD", prices });
+    cache.Set(cacheKey, result, TimeSpan.FromMinutes(10));
+    return result;
+});
+
 // ── Sitemaps (index + child sitemaps: pages, exchanges, coins) ───────────────
 // /sitemap.xml is a sitemap *index* pointing at child sitemaps, so the directory
 // can grow without hitting the 50,000-URL / 50MB per-file limits. Coin detail

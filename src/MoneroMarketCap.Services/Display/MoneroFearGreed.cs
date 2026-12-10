@@ -8,8 +8,9 @@ namespace MoneroMarketCap.Services.Display;
 ///     365 days. A strong month by Monero's own standards reads as greed.
 ///   • Distance from the high (20%): today's price against the highest of the last 90 days.
 ///     At the high is 100; 40% or more below it is 0.
-///   • Volatility (20%): how jumpy the last 30 days were, ranked among the last 365 days and
-///     turned upside down. Unusually wild swings read as fear.
+///   • Downside volatility (20%): how hard the price fell on its down days over the last 30 days,
+///     ranked among the last 365 days and turned upside down. Only falling days count, so a strong
+///     up day never reads as fear; repeated sharp drops do.
 ///   • Monero against Bitcoin (20%): the 30-day change of the XMR/BTC price, ranked the same
 ///     way. Monero gaining on Bitcoin reads as greed.
 ///
@@ -63,16 +64,15 @@ public static class MoneroFearGreed
                 : double.NaN;
             if (i >= Window)
             {
-                double sum = 0, sumSq = 0;
+                // Downside deviation: root mean square of the daily falls (rising days count as 0).
+                double sumSq = 0;
                 for (int k = i - Window + 1; k <= i; k++)
                 {
-                    var r = Math.Log(price[k] / price[k - 1]);
-                    sum += r;
+                    var r = Math.Min(0, Math.Log(price[k] / price[k - 1]));
                     sumSq += r * r;
                 }
 
-                var mean = sum / Window;
-                vol30[i] = Math.Sqrt(Math.Max(0, (sumSq / Window) - (mean * mean)));
+                vol30[i] = Math.Sqrt(sumSq / Window);
             }
             else
             {

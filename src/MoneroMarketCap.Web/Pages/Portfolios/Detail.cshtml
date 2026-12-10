@@ -20,10 +20,24 @@
     return;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <h2 class="mb-0">@Model.Portfolio.Name</h2>
-    <div class="text-end">
-        <div class="fs-5">Total Value: <strong>@Mask(MoneyFormatter.FormatPrice(Model.Portfolio.TotalValueUsd, cur, rate))</strong></div>
+@* Name and total value always share one line: the value never wraps and the name gives way
+   (ellipsis, full name on hover). With flex-wrap they used to jump between one and two lines
+   depending on how long the value was. *@
+<style>
+    .pf-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; margin-bottom:1rem; }
+    .pf-head .pf-name { flex:1 1 0; min-width:0; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pf-head .pf-total { flex:0 0 auto; text-align:right; white-space:nowrap; }
+    .pf-head .pf-total-label { color:var(--xmr-text-muted); font-size:.8rem; }
+    @@media (max-width: 575.98px) {
+        .pf-head .pf-name { font-size:1.35rem; line-height:1.3; }
+        .pf-head .pf-total-value { font-size:1.05rem; }
+    }
+</style>
+<div class="pf-head">
+    <h2 class="pf-name" title="@Model.Portfolio.Name">@Model.Portfolio.Name</h2>
+    <div class="pf-total">
+        <div class="pf-total-label">Total Value</div>
+        <div class="fs-5 pf-total-value"><strong>@Mask(MoneyFormatter.FormatPrice(Model.Portfolio.TotalValueUsd, cur, rate))</strong></div>
         @if (Model.XmrPrice > 0)
         {
             <div style="color:var(--xmr-text-muted);font-size:0.85rem;white-space:nowrap">
@@ -127,7 +141,19 @@
             <div class="col-lg-7 mb-3">
                 <div class="card h-100" style="background:var(--xmr-surface);border-color:var(--xmr-border)">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        @* Fixed-height header and summary: switching view/units/period changes the text, and on a
+                           phone the old wrapping made the title and summary grow or shrink, so the page jumped. *@
+                        <style>
+                            .pnl-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:1rem; }
+                            .pnl-head #pnl-title { flex:1 1 12rem; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                            #pnl-range-summary { font-size:.9rem; text-align:right; min-height:2.8em; line-height:1.4em; }
+                            #pnl-range-summary > span, #pnl-range-summary > strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                            @@media (max-width: 575.98px) {
+                                .pnl-range-row { flex-direction:column; align-items:stretch !important; }
+                                #pnl-range-summary { text-align:left; }
+                            }
+                        </style>
+                        <div class="pnl-head">
                             <h5 class="card-title mb-0" id="pnl-title">Total Value Over Time</h5>
                             <div class="d-flex gap-2 flex-wrap justify-content-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="What to chart">
@@ -141,7 +167,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2 pnl-range-row">
                             <div class="btn-group btn-group-sm" role="group" aria-label="Time period" id="pnl-range-group">
                                 <button type="button" class="btn btn-outline-secondary" data-range="w" title="Last 7 days">Week</button>
                                 <button type="button" class="btn btn-outline-secondary" data-range="m" title="Last 30 days">Month</button>
@@ -149,7 +175,7 @@
                                 <button type="button" class="btn btn-outline-secondary" data-range="y" title="Last 12 months">Year</button>
                                 <button type="button" class="btn btn-outline-secondary active" data-range="all" title="Since the first transaction">All</button>
                             </div>
-                            <div id="pnl-range-summary" style="font-size:.9rem;text-align:right"></div>
+                            <div id="pnl-range-summary"></div>
                         </div>
                         <div style="position:relative;height:280px">
                             <canvas id="pnlChart"></canvas>
@@ -566,7 +592,7 @@ else
             el.innerHTML = '';
             const a = document.createElement('span');
             a.style.color = 'var(--xmr-text-muted)';
-            a.textContent = name + ': ' + fmtVal(first, C.decimals) + ' → ' + fmtVal(last, C.decimals) + '  ';
+            a.textContent = name + ': ' + fmtVal(first, C.decimals) + ' → ' + fmtVal(last, C.decimals);
             const b = document.createElement('strong');
             b.className = up ? 'text-success' : 'text-danger';
             b.textContent = (up ? '▲ +' : '▼ −') + fmtVal(Math.abs(diff), C.decimals) + pct;

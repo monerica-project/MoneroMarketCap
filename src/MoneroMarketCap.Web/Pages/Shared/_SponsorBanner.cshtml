@@ -42,15 +42,15 @@
     var ssr = (mainOnly.Count > 0 ? mainOnly : allSponsors).Take(5).ToList();
 }
 
-<div class="sponsor-banner mb-3" id="sponsor-banner">
-    <span class="sponsor-label">Sponsors</span>
-    <div class="sponsor-track" id="sponsor-track">
+<div class="backer-strip mb-3" id="backer-strip">
+    <span class="backer-label">Sponsors</span>
+    <div class="backer-track" id="backer-track">
         @if (ssr.Count > 0)
         {
             foreach (var s in ssr)
             {
                 var badge = Badge(s.SponsorshipType);
-                <a class="sponsor-card" href="@SafeLink(s.Link)" target="_blank" rel="noopener sponsored">
+                <a class="backer-card" href="@SafeLink(s.Link)" target="_blank" rel="noopener sponsored">
                     @if (!string.IsNullOrEmpty(badge.Label))
                     {
                         <span class="sp-badge @badge.Css">@badge.Label</span>
@@ -62,7 +62,7 @@
         }
         else
         {
-            <div class="sponsor-loading" id="sponsor-loading">Loading sponsors...</div>
+            <div class="backer-loading" id="backer-loading">Loading sponsors...</div>
         }
     </div>
 </div>
@@ -117,10 +117,9 @@
             return /^https?:\/\//i.test(String(u || '')) ? bannerEsc(u) : '#';
         }
 
-        function paint(slice) {
-            const track = document.getElementById('sponsor-track');
-            track.innerHTML = slice.map(s => `
-                        <a class="sponsor-card" href="${bannerUrl(s.link)}" target="_blank" rel="noopener sponsored">
+        function cardsHtml(slice) {
+            return slice.map(s => `
+                        <a class="backer-card" href="${bannerUrl(s.link)}" target="_blank" rel="noopener sponsored">
                             ${sponsorTypeBadge(s.sponsorshipType)}
                             <span class="sp-name">${bannerEsc(s.name)}</span>
                             <span class="sp-desc">${bannerEsc(truncateWords(s.description, 120))}</span>
@@ -128,10 +127,36 @@
                     `).join('');
         }
 
+        function paint(slice) {
+            document.getElementById('backer-track').innerHTML = cardsHtml(slice);
+        }
+
+        // Keep the strip at the height of its tallest page. Pages differ in card count and
+        // description length, so on a phone each rotation used to grow or shrink the strip and
+        // push the whole page up and down. Measured off-screen at the current width.
+        function lockTrackHeight() {
+            const track = document.getElementById('backer-track');
+            if (!track || pages.length === 0) return;
+            const probe = track.cloneNode(false);
+            probe.removeAttribute('id');
+            probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;min-height:0;width:' + track.clientWidth + 'px';
+            track.parentNode.appendChild(probe);
+            let tallest = 0;
+            pages.forEach(slice => { probe.innerHTML = cardsHtml(slice); tallest = Math.max(tallest, probe.offsetHeight); });
+            probe.remove();
+            track.style.minHeight = tallest > 0 ? tallest + 'px' : '';
+        }
+
+        let lockWidth = 0;
+        window.addEventListener('resize', () => {
+            const track = document.getElementById('backer-track');
+            if (track && track.clientWidth !== lockWidth) { lockWidth = track.clientWidth; lockTrackHeight(); }
+        });
+
         // `immediate` paints without the fade — used when there's no server-rendered content
         // to preserve. Rotation (no arg) fades out, swaps, fades in.
         function renderSponsors(immediate) {
-            const track = document.getElementById('sponsor-track');
+            const track = document.getElementById('backer-track');
             if (!track || pages.length === 0) return;
             const slice = pages[sponsorPage] || [];
             if (immediate === true) {
@@ -145,7 +170,7 @@
         }
 
         function hideBanner() {
-            const b = document.getElementById('sponsor-banner');
+            const b = document.getElementById('backer-strip');
             if (b) { b.style.display = 'none'; }
         }
 
@@ -161,11 +186,13 @@
                     return new Date(b.expirationDate) - new Date(a.expirationDate);
                 });
                 buildPages();
+                lockWidth = document.getElementById('backer-track')?.clientWidth || 0;
+                lockTrackHeight();
                 // If the server already rendered sponsor cards, DON'T repaint them on load —
                 // that caused a visible flash (fade-out → identical content → fade-in). Leave
                 // the SSR cards untouched and let the rotation timer take over from page 2.
-                const hadSsr = !!document.querySelector('#sponsor-track .sponsor-card');
-                document.getElementById('sponsor-loading')?.remove();
+                const hadSsr = !!document.querySelector('#backer-track .backer-card');
+                document.getElementById('backer-loading')?.remove();
                 if (hadSsr) {
                     sponsorPage = pages.length > 1 ? 1 % pages.length : 0;
                 } else {

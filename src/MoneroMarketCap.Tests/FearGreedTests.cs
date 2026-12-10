@@ -32,6 +32,32 @@ public class FearGreedTests
     }
 
     [Fact]
+    public void AStrongUpDay_DoesNotLowerTheReading()
+    {
+        // A year of gentle drift, then the same history with a +20% jump on the last day.
+        var start = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var rng = new Random(7);
+        var calm = new List<(DateTime, decimal)>();
+        decimal p = 200m;
+        for (int i = 0; i < MoneroFearGreed.MinDays + 10; i++)
+        {
+            p *= 1m + (decimal)((rng.NextDouble() - 0.5) * 0.04);
+            calm.Add((start.AddDays(i), p));
+        }
+
+        var jumped = calm.ToList();
+        var last = jumped[^1];
+        jumped[^1] = (last.Item1, jumped[^2].Item2 * 1.20m);
+        var flat = calm.ToList();
+        flat[^1] = (last.Item1, flat[^2].Item2);
+
+        var none = new List<(DateTime, decimal)>();
+        var withJump = MoneroFearGreed.Compute(jumped, none)[^1].Value;
+        var withoutJump = MoneroFearGreed.Compute(flat, none)[^1].Value;
+        Assert.True(withJump > withoutJump, $"jump {withJump} should read greedier than flat {withoutJump}");
+    }
+
+    [Fact]
     public void ValuesStayBetween0And100_AndWorkWithoutBitcoinPrices()
     {
         var rng = new Random(7);

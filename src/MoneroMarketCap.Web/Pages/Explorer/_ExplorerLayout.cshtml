@@ -47,7 +47,7 @@ else
             {
                 var badge = Badge(s.SponsorshipType);
                 var main = s.SponsorshipType == "MainSponsor";
-                <a class="explorer-sponsor" href="@SafeLink(s.Link)" target="_blank" rel="noopener sponsored">
+                <a class="explorer-backer" href="@SafeLink(s.Link)" target="_blank" rel="noopener sponsored">
                     @if (badge.Label.Length > 0)
                     {
                         <span class="sp-badge @badge.Css">@badge.Label</span>
