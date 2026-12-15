@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using MoneroMarketCap.Data;
@@ -107,6 +107,12 @@ public class DetailModel : PageModel
     /// <summary>Compact fee display, e.g. "0.4%–0.8%", "1.5%", "Varies", or "—".</summary>
     public static string FormatFees(Exchange e)
     {
+        // Fee is part of the quote for these exchanges, so no percentage is shown anywhere.
+        if (MoneroMarketCap.Web.Services.ExchangeFeeNotes.For(e.Slug) != null)
+        {
+            return "—";
+        }
+
         if (e.FeeVariesByProvider)
         {
             return "Varies";
